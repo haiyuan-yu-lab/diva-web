@@ -1,0 +1,89 @@
+.model-name{
+    position: absolute;
+    top: 5px;
+    left: 10px;
+    text-align: left;
+    z-index: 500;
+}
+
+.model-tagline {
+    position: absolute;
+    bottom: 5px;
+    right: 10px;
+    z-index: 500;
+    text-align: right;
+}
+
+.surface-button {
+    left: 30px;
+    background-color: #8da0cb;
+}
+
+.cartoon-button {
+    left: 5px;
+    background-color: #fc8d62;
+}
+
+.toggle-button {
+    position: absolute;
+    bottom: 5px;
+    z-index: 500;
+    cursor: pointer;
+    border-radius: 5px;
+    color: white;
+    height: 22px;
+    width: 20px;
+}
+
+.bootstrap-select > .dropdown-toggle {
+  position: relative;
+  width: 50%;
+  z-index: 1;
+  text-align: right;
+  white-space: nowrap;
+}
+
+/* Add to your CSS */
+/* .pathogenic-highlight {
+    stroke: #cc0000;
+    stroke-width: 1px;
+    opacity: 1;
+    transition: all 0.2s ease;
+}
+
+.vus-highlight {
+    stroke: #f7dc6f;
+    stroke-width: 1px;
+    opacity: 1;
+    transition: all 0.2s ease;
+}
+
+.variant-highlight:hover {
+    opacity: 1 !important;
+    stroke-width: 2px;
+}
+
+.disease-variant {
+    stroke: #f7dc6f;
+} */
+/* 
+.pathogenic-variant {
+    stroke: #cc0000;
+} */
+
+.table-primary {
+    background-color: #cfe2ff !important;
+}
+/* .variant-highlight {
+    opacity: 0.8;
+    transition: all 0.2s ease;
+} */
+.residue-highlight:hover {
+    opacity: 1;
+    stroke-width: 2px !important;
+}
+
+#variant-plot {
+    background-color: #f8f9fa;
+    border-radius: 4px;
+}

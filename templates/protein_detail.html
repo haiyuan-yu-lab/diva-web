@@ -1,0 +1,238 @@
+{% extends "base.html" %}
+{% load static %}
+{% load mainapp_tags %}
+
+{% block page_css %}
+    <link rel="stylesheet" type="text/css" href="{% static 'css/singleprot.css' %}">
+{% endblock %}
+
+{% block content %} 
+<div class="row justify-content-center mt-3">
+    <div class="row mx-5 mt-5 mb-5">
+        <div class="col-7">
+            <div class="card border-dark mb-4 h-100">
+                <div class="card-body px-0 pb-0">
+                    <div class="container py-2 self-align-center">
+                        <div class="col px-0 table-responsive">
+                            <table class="table table-sm table-borderless mb-2">
+                                <tbody>
+                                    <tr>
+                                        <td class="font-weight-bold" style="width: 12%">GENE</td>
+                                        <td style="width: 20%">{{ protein.gene_name }}</td>
+                                        <td class="font-weight-bold" style="width: 12%">UNIPROT</td>
+                                        <td style="width: 20%">
+                                            <a href="https://www.uniprot.org/uniprot/{{ protein.uniprot_acc }}">
+                                                {{ protein.uniprot_acc }}
+                                            </a>
+                                        </td>                                        
+                                        
+                                    </tr class="variant-row">
+                                        <td class="font-weight-bold" style="width: 12%">ENTRY</td>
+                                        <td style="width: 20%">{{ protein.entry_name }}</td>
+                                        <td class="font-weight-bold" style="width: 12%">LENGTH</td>
+                                        <td style="width: 20%">{{ protein.length }}</td>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="row mb-lg-2">
+                            <!-- <div class="col-12 px-4 small table-responsive" style="max-height: 220px; overflow-y: scroll;"> -->
+                            <div class="col-12 px-4 small table-responsive">
+                                <table class="table table-sm table-striped mb-2">
+                                    <thead>
+                                        <tr>
+                                            <th class="align-middle" style="width: 25%">Reference</th>
+                                            <th class="align-middle" style="width: 75%">Variants on {{protein.gene_name}}</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <td>
+                                            <!-- <b>{{ viral_prot | slice:"7:" }}</b> -->
+                                            <b>{{ protein.gene_name }}</b>
+                                        </td>
+                                        <td>
+                                            <div id="variant-plot" style="width: 100%; border: 1px solid #ddd;"></div>
+                                            {% comment %} <div class="row mt-2">
+                                                <div id="linear-prot-0" class="col-12"></div>
+                                            </div> {% endcomment %}
+                                        </td>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="row mx-1 mb-1">
+                            <div class="col-7">
+                                <div id="plot-container" class="mt-3 px-0" style="display: none;">
+                                    <div class="card">
+                                        <div class="card-header" style="font-size: 25;">
+                                            <b>Disease Specificity Score Distribution</b>
+                                        </div>
+                                        <div class="card-body">
+                                            <div id="kde-plot" style="width: 100%; min-width=300px;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-5 px-0">
+                                <!-- Diseases Table Column (40% width) -->
+                                <div id="disease-table-container" class="mt-3" style="display: none;">
+                                    <div class="card">
+                                        <div class="card-header" style="font-size: 25;">
+                                            <b>Top-10 Predicted Diseases</b>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="table-responsive" style="max-height: 300px; overflow-y: auto;">
+                                                <table class="table table-sm table-bordered table-striped table-hover mb-0" style="font-size: 14px;">
+                                                    {% comment %} <thead class="sticky-top bg-light">
+                                                        <tr>
+                                                            <th>Disease</th>
+                                                        </tr>
+                                                    </thead> {% endcomment %}
+                                                    <tbody id="diseases-table">
+                                                        <!-- Filled by JavaScript -->
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-5 text-center">
+            <!-- <div class="flex-column w-120 col-12 p-0 viewport"> -->
+                <div id="infobox" class="card border-dark fixed-height-infobox">
+                    <div class="card-header" style="font-size: 25;"><b>List of Variants</b></div>
+                    <div id="info-container" class="container px-1" style="overflow-y: auto;">
+                        <div class="card mb-4 h-100 px-4 py-2" style="max-height: 400px">
+                            {% comment %} <button id="select-pathogenic-btn" class="btn btn-sm btn-outline-danger mb-2" onclick="selectAllPathogenic()">Select residues with pathogenic mutations</button>
+                            <button class="btn btn-sm btn-outline-warning mb-4" onclick="selectAllVUS()">Select residues with VUS</button> {% endcomment %}
+                            {% comment %} <input type="text" id="selected-residues" class="form-control" placeholder="e.g. 1-5,8,12,14-17" value="" aria-describedby="update-button"> {% endcomment %}
+                            <div class="mb-2 text-left">Select by disease annotation:</div>
+                            <div class="input-group">
+                                <select class="custom-select mb-4" id="disease-select" onchange="showSelectedDisease('disease-select', this)">
+                                    <option value="empty" selected>All</option>
+                                    {% for cur_disease in diseases %}
+                                        <option>{{ cur_disease }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <button class="btn btn-sm btn-outline-dark" id="update-button" for="update-button" onclick="resetByButton()">Reset</button>
+                        </div>
+                        <div class="row justify-content-center">
+                            <div class="col-11 py-2 h-50 mb-2">
+                                <div id="mut-table-div" class="card border-dark table-responsive" style="max-height: 220px; overflow-y: scroll;">
+                                    <table id="mut-table" class="table mb-0 table-sm table-bordered table-striped table-hover" style="width: 100%; font-size: 12px;">
+                                        <thead>
+                                            <tr>
+                                                <th scope="col">Protein</th>
+                                                <th scope="col">Mutation</th>
+                                                <th scope="col">CLNSIG</th>
+                                                <th scope="col">AlphaMissense</th>
+                                                <th scope="col">DIVA-deleteriousness</th>
+                                                <th scope="col">Source</th>
+                                                <th scope="col">MONDO ID</th>
+                                                <th scope="col">Disease</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {% for variant in all_variants %}
+                                                <tr id="mut-{{ variant.id}}" onclick="clickMut(this)">
+                                                    <td>{{ protein.uniprot_acc }}</td>
+                                                    <td>{{ variant.aa_change }}</td>
+                                                    <td>{{ variant.clnsig }}</td>
+                                                    <td>{{ variant.afmis_score|floatformat:4 }}</td>
+                                                    <td>{{ variant.pred_bin_score|floatformat:4 }}</td>
+                                                    <td>{{ variant.source }}</td>
+                                                    {% if variant.mondo_id != "" and variant.disease_name != "" %}
+                                                        <td><a class="text-info" href="http://purl.obolibrary.org/obo/{{ variant.mondo_id|mondo_format }}">{{ variant.mondo_id }}</a></td>
+                                                    {% else %}
+                                                        <td>{{ "" }}</td>
+                                                    {% endif %}
+                                                    <td>{{ variant.disease_name }}</td>
+                                                </tr>
+                                            {% endfor %}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <!-- </div> -->
+        </div>
+        
+</div>
+
+<!-- JavaScript Functions -->
+<script type="text/javascript" src="{% static 'js/ngl.js' %}"></script>
+<script type="text/javascript" src="{% static 'js/michelanglo.js' %}"></script>
+<script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
+<script src="https://d3js.org/d3.v5.min.js"></script>
+<script src="{%  static 'js/protein_detail.js' %}"></script>
+
+<script type="text/javascript">
+    var proteinColor = "#f8f9fa";
+    var pathogenicVariants = {{ pathogenic_positions|safe }};
+    var pathogenicColor = "#e74c3c";
+    var vusColor = "#ffd711";
+    var benignColor = "#0ee3d6";
+    // var diseaseColor = "#e74c3c";
+    var variantColor = "#08519c";
+
+    // Call variant visualization function
+    var protLength = {{ protein.length }}
+    var allVariantPositions = {{ variant_positions|safe }}
+    var diseaseData = {};
+    var d3 = window.d3;
+    
+    var linearProtDiv = document.getElementById("variant-plot");
+    var containerWidth = linearProtDiv.clientWidth;
+    {% comment %} var containerHeight = linearProtDiv.clientHeight; {% endcomment %}
+    // var mainSvgContainer = d3.select("#variant-plot").append("svg");
+    var mainSvgContainer = d3.select("#variant-plot").append("svg")
+        .attr("width", containerWidth)
+        .attr("height", 20);  // 60
+    var selectionStatus = {};
+    // var rectSpecs = [{height: 10, width: 0.8 * containerWidth, x:  0.1 * containerWidth, y: containerHeight / 2 - 5, fill: "#d4daeb"}];
+    var colorStatus = {}
+    for (var i = 1; i <= {{ protein.length }}; i++) {
+        selectionStatus[i] = false;
+    }
+    var residuesSelected = [];
+
+    
+    {% for mutation in all_variants %}
+        if ("{{ mutation.clnsig }}" !== "benign"){
+            var tmpColor = vusColor;
+            if ("{{ mutation.clnsig }}" === "pathogenic") {
+                tmpColor = pathogenicColor;
+            }
+            if (!("{{ mutation.disease_name }}" in diseaseData)) {
+                var newDict = {};
+                newDict["mondo"] = "{{ mutation.mondo_id }}";
+                newDict["residues"] = [{{ mutation.resnum }}];
+                newDict['color'] = tmpColor
+                diseaseData["{{ mutation.disease_name }}"] = newDict;
+            } else {
+                if (!diseaseData["{{ mutation.disease_name }}"]["residues"].includes({{ mutation.resnum }})) {
+                    diseaseData["{{ mutation.disease_name }}"]["residues"].push({{ mutation.resnum }});
+                }
+            }
+        }
+    {% endfor %}
+    
+    // Initialize on page load
+    // document.addEventListener('DOMContentLoaded', initVariantPlot);
+    document.addEventListener('DOMContentLoaded', function() {
+        initializeProteinViewer(protLength, allVariantPositions);
+    });
+    
+</script>
+
+<!-- Optional CSS for Highlighting -->
+
+{% endblock content %}
