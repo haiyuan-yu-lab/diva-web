@@ -66,13 +66,16 @@
                             </div>
                         </div>
                         <div class="float-left">
-                            <a onclick="set_protein_example();" style="cursor:pointer">
-                                <u><small class="text-left font-italic">Example protein</small></u>
+                            <a onclick="set_protein_example1();" style="cursor:pointer">
+                                <u><small class="text-left font-italic">Example protein1</small></u>
+                            </a>
+                            <a onclick="set_protein_example2();" style="cursor:pointer">
+                                <u><small class="text-left font-italic">Example protein2</small></u>
                             </a>
         
-                            <a onclick="set_gene_example();" style="cursor:pointer">
+                            {% comment %} <a onclick="set_gene_example();" style="cursor:pointer">
                                 <u><small class="text-left font-italic">Example gene</small></u>
-                            </a>
+                            </a> {% endcomment %}
                         </div>
                     </div>
                         <div class="card-footer bg-light">
@@ -88,9 +91,13 @@
     </div>
     
     <script type="text/javascript">
-        function set_protein_example() {
+        function set_protein_example1() {
             $("#search-type").val("uniprot").change();
-            $("#uniprot").val("O14653").change();
+            $("#uniprot").val("P52952").change();
+        }
+        function set_protein_example2() {
+            $("#search-type").val("uniprot").change();
+            $("#uniprot").val("P23769").change();
         }
         function set_gene_example() {
             $("#search-type").val("genename").change();

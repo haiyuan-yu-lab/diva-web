@@ -130,6 +130,10 @@ def variant_detail(request, uniprot_acc, aa_change):
             topk_dis_list.append((rec_dis.name, round(float(dis_score), 4)))
 
     target_disease = variant.disease.name_display
+    target_disease_clean = Disease.objects.filter(emb_index=variant.disease_label_idx).first()
+    disease_label = target_disease_clean.name_display
+    if disease_label != target_disease:
+        target_disease = '{} ({})'.format(target_disease, disease_label)
     return JsonResponse({
         'variant': {
             'id': variant.var_id,
@@ -143,90 +147,3 @@ def variant_detail(request, uniprot_acc, aa_change):
         'message': f'Get prediction data for {variant_id}',
         'plot_base64': img_base64
     })
-
-
-# def variant_detail(request, uniprot_acc, aa_change):
-#     # ref_aa, pos, alt_aa = aa_change[0], aa_change[1:-1], aa_change[-1]
-#     variant_id = '_'.join([uniprot_acc, aa_change])
-#     topk = 10  # show top-10 predictions
-#     variant = Variant.objects.filter(var_id__exact=variant_id).first()
-#     if variant is None:
-#         return JsonResponse({
-#             'message': f'Error: {variant_id} not found',
-#             'has_pred': False
-#         })
-#     # disease_scores = variant.get_dis_scores()
-#     dis_score_kde_xy = variant.get_dis_score_distribution()
-#     disease_label_idx = variant.disease_label_idx
-#     target_dis_score = variant.pred_dis_label_score
-#     pred_topk_dis_idx = variant.get_topk_indices()
-#     pred_topk_dis_scores = variant.get_topk_scores()
-#     topk_dis_list = []
-#     topk_dis_scores = []
-    
-#     if dis_score_kde_xy is None or target_dis_score is None:
-#         return JsonResponse({
-#             'variant': {
-#                 'id': variant.var_id,
-#                 'disease': variant.disease_name(),
-#                 'aa_change': aa_change,
-#             },
-#             'message': f'No prediction for: {variant_id}',
-#             'has_pred': False
-#         })
-
-#     os.makedirs(os.path.join(settings.MEDIA_ROOT, 'variant_plots'), exist_ok=True)
-#     dis_score_kde_xy = dis_score_kde_xy.astype(float)
-#     # Generate KDE plot
-#     plt.figure(figsize=(8, 5))
-#     # ax = sns.kdeplot(disease_scores, fill=True)
-#     ax = sns.lineplot(x=dis_score_kde_xy[0], y=dis_score_kde_xy[1])
-#     plt.fill_between(dis_score_kde_xy[0], dis_score_kde_xy[1], color='tab:blue', alpha=0.1)
-#     highlight_y = 0.5
-#     # target_dis_score = disease_scores[disease_label_idx]
-#     ax.annotate('submitted\ndisease', xy=(target_dis_score, highlight_y), xytext=(target_dis_score, highlight_y+2), 
-#                 arrowprops=dict(arrowstyle='->', relpos=(0.5, 0), color='red'), ha='center', fontsize=12,
-#                 )
-#     ax.set_title('Distribution of predicted disease specificity score', fontsize=14)
-#     ax.set_xlabel('Predicted disease specificity score', fontsize=14)
-#     ax.set_ylabel('Density', fontsize=14)
-#     plt.tight_layout()
-#     # Save to temporary file
-#     with NamedTemporaryFile(suffix='.png', delete=True) as tmp:
-#         plt.savefig(tmp.name, format='png', dpi=200)
-#         plt.close()
-#         # Read file back into memory
-#         tmp.seek(0)
-#         img_data = tmp.read()
-        
-#         # Create a persistent file in MEDIA_ROOT if needed
-#         filename = f'variant_{variant_id}.png'
-#         filepath = os.path.join(settings.MEDIA_ROOT, 'variant_plots', filename)
-#         os.makedirs(os.path.dirname(filepath), exist_ok=True)
-        
-#         with open(filepath, 'wb') as f:
-#             f.write(img_data)
-    
-#     # Return URL to the saved file
-#     plot_url = os.path.join(settings.MEDIA_URL, 'variant_plots', filename)
-#     if pred_topk_dis_idx is not None:
-#         for rec_idx, dis_score in zip(pred_topk_dis_idx[:topk], pred_topk_dis_scores[:topk]):
-#             rec_dis = Disease.objects.filter(emb_index=rec_idx).first()
-#             # cur_score_percentile = stats.percentileofscore(disease_scores, disease_scores[rec_idx])
-#             topk_dis_list.append((rec_dis.name, round(float(dis_score), 4)))
-#             # topk_dis_scores.append(round(disease_scores[rec_idx], 3))
-    
-#     return JsonResponse({
-#         'variant': {
-#             'id': variant.var_id,
-#             'disease': variant.disease_name(),
-#             'aa_change': aa_change,
-#         },
-#         'diseases': topk_dis_list,
-#         # 'diseases': {'name': topk_dis_list,
-#         #              'score': topk_dis_scores},
-#         'has_pred': True,
-#         'message': f'Get prediction data for {variant_id}',
-#         'plot_url': plot_url
-#     })
-

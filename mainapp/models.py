@@ -122,25 +122,6 @@ class Variant(models.Model):
         return None
 
 
-# class DiseasePrediction(models.Model):
-#     id = models.AutoField(primary_key=True)
-#     var_id = models.CharField(max_length=20)
-#     emb = models.FloatField()
-#     disease_label_idx = models.IntegerField(default=0)  # 0 for unknown
-#     pred_dis_scores = models.BinaryField(null=True)
-
-#     def set_dis_scores(self, arr):
-#         """Store numpy array as binary data"""
-#         if arr is not None:
-#             self.pred_dis_scores = pickle.dumps(arr)
-    
-#     def get_dis_scores(self):
-#         """Retrieve numpy array from binary field"""
-#         if self.pred_dis_scores is not None:
-#             return pickle.loads(self.pred_dis_scores)
-#         return None
-
-
 class StructuralModel(models.Model):
     modelname = models.CharField(max_length=32, primary_key=True)  # Length 6 for PDB models and 32 for homology models.
     uniprot_acc = models.ForeignKey(Protein, on_delete=models.CASCADE)
