@@ -1,4 +1,3 @@
-
 // GLOBAL variable to track currently selected variant
 let currentSelectedVariant = undefined;
 let currentPredPlotContainer = undefined;
@@ -64,22 +63,6 @@ function showSelectedDisease(id, selectElement) {
     // Get the selected disease from the passed select element
     const selectedDisease = selectElement.value;
     
-    // Define your colors and get protein data from your existing variables
-    // These would typically be defined elsewhere in your application
-    // const protColor = "#cccccc";
-    // const variantColor = "#ff7f0e";
-    // const diseaseColor = "#d62728";
-    
-    // Clear previous SVG if exists
-    // d3.select("#" + id).select("svg").remove();
-
-    // Setup SVG dimensions
-    // const containerWidth = document.getElementById(id).clientWidth;
-    // const svg = d3.select("#" + id)
-    //     .append("svg")
-    //     .attr("width", containerWidth)
-    //     .attr("height", 50);
-    // Clear previous highlights
     mainSvgContainer.selectAll(".variant-highlight").remove();
     if (currentSelectedVariant) {
         document.getElementById(currentSelectedVariant).classList.remove('table-primary');
@@ -110,7 +93,18 @@ function showSelectedDisease(id, selectElement) {
                     .text(`${selectedDisease} variant at position ${pos}`);
             }
         });
+        const diseaseCheckbox = document.getElementById('disvarCheckbox');
+        if (diseaseCheckbox) diseaseCheckbox.checked = false;
+        // Apply to variant table
+        
+        // const vusCheckbox = document.getElementById('vusCheckbox');
+        // if (vusCheckbox.checked) {
+        //     filterVUSAndDiseaseVars(selectedDisease);
+        // } else {
+        //     filterSelectedDiseaseVars(selectedDisease);
+        // }
     }
+    toggleVariantFilter();
 }
 
 // Data initialization function - call this when your page loads
@@ -176,9 +170,8 @@ function resetByButton() {
     }
 
     // Clear protein visualization highlights
-    // d3.selectAll(".residue-highlight").remove();
     d3.selectAll(".variant-highlight").remove();
-    
+
     // Reset disease dropdown to default
     const diseaseSelect = document.getElementById('disease-select');
     if (diseaseSelect) {
@@ -194,7 +187,162 @@ function resetByButton() {
     if (predTableContainer) {
         predTableContainer.style.display = 'none';
     }
+
+    // Reset the mutation table
+    resetMutTable();
+
+    // Reset checkboxes
+    const vusCheckbox = document.getElementById('vusCheckbox');
+    const diseaseCheckbox = document.getElementById('disvarCheckbox');
+    if (vusCheckbox) vusCheckbox.checked = false;
+    if (diseaseCheckbox) diseaseCheckbox.checked = false;
+}
+
+
+function toggleVariantFilter() {
+    const vusCheckbox = document.getElementById('vusCheckbox');
+    const diseaseCheckbox = document.getElementById('disvarCheckbox');
+    const diseaseElement = document.getElementById('disease-select');
+    const selectedDisease = diseaseElement.value;
+    const is_disease_specified = selectedDisease && selectedDisease !== "empty" && selectedDisease !== "All";
+
+    // console.log(is_disease_specified);
+    // console.log(selectedDisease);
+    // const clinsig = vusCheckbox.checked ? "VUS" : "";
+    if (vusCheckbox.checked && diseaseCheckbox.checked) {
+        filterVUSAndDiseaseVars("");
+        // Reset disease dropdown to default
+        if (diseaseElement) {
+            diseaseElement.value = "empty";
+        }
+    } else if (vusCheckbox.checked && is_disease_specified) {
+        filterVUSAndDiseaseVars(selectedDisease);
+    } else if (vusCheckbox.checked) {
+        filterAllVUS();
+    } else if (diseaseCheckbox.checked) {
+        filterAllDiseaseVars();
+        // Reset disease dropdown to default
+        if (diseaseElement) {
+            diseaseElement.value = "empty";
+        }
+    } else if (is_disease_specified) {
+        filterSelectedDiseaseVars(selectedDisease);
+    } else {
+        resetMutTable();
+    }
     
+}
+
+// function filterVariantTable({ clinsig = null, diseaseName = null, excludeEmptyDisease = false } = {}) {
+//     const table = document.getElementById("mut-table");
+//     const rows = table.getElementsByTagName("tr");
+
+//     for (let i = 1; i < rows.length; i++) { // Start from 1 to skip the header row
+//         const clinsigCell = rows[i].getElementsByTagName("td")[2]; // CLINSIG
+//         const diseaseCell = rows[i].getElementsByTagName("td")[7]; // Disease name
+
+//         const clinsigMatch = clinsig ? clinsigCell.textContent.trim() === clinsig : true;
+//         const diseaseMatch = diseaseName ? diseaseCell.textContent.trim() === diseaseName : true;
+//         const excludeEmptyMatch = excludeEmptyDisease ? diseaseCell.textContent.trim() !== "" : true;
+
+//         if (clinsigMatch && diseaseMatch && excludeEmptyMatch) {
+//             rows[i].style.display = ""; // Show matching rows
+//         } else {
+//             rows[i].style.display = "none"; // Hide non-matching rows
+//         }
+//     }
+// }
+
+// function toggleDiseaseSpecific() {
+//     const vusCheckbox = document.getElementById('vusCheckbox');
+//     const diseaseCheckbox = document.getElementById('disvarCheckbox');
+
+//     if (vusCheckbox.checked && diseaseCheckbox.checked) {
+//         filterVUSAndDiseaseVars();
+//     } else if (diseaseCheckbox.checked) {
+//         filterDiseaseVars();
+//     } else if (vusCheckbox.checked) {
+//         filterVUS();
+//     } else {
+//         resetMutTable(); // Clear effect when both are unchecked
+//     }
+// }
+
+function filterVUSAndDiseaseVars(disease_label) {
+    const table = document.getElementById("mut-table");
+    const rows = table.getElementsByTagName("tr");
+
+    for (let i = 1; i < rows.length; i++) { // Start from 1 to skip the header row
+        const clinsigCell = rows[i].getElementsByTagName("td")[2]; // CLINSIG
+        const diseaseCell = rows[i].getElementsByTagName("td")[7]; // Disease name
+        if (disease_label === "") {
+            if (clinsigCell.textContent.trim() === "VUS" && diseaseCell.textContent.trim() !== "") {
+                rows[i].style.display = ""; // Show rows matching both criteria
+            } else {
+                rows[i].style.display = "none";
+            }
+        } else {
+            if (clinsigCell.textContent.trim() === "VUS" && diseaseCell.textContent.trim() === disease_label) {
+                rows[i].style.display = ""; // Show rows matching both criteria
+            } else {
+                rows[i].style.display = "none";
+            }
+        }
+        
+    }
+}
+
+
+function filterAllDiseaseVars() {
+    const table = document.getElementById("mut-table");
+    const rows = table.getElementsByTagName("tr");
+
+    for (let i = 1; i < rows.length; i++) { // Start from 1 to skip the header row
+        const diseaseCell = rows[i].getElementsByTagName("td")[7]; // disease name
+        if (diseaseCell && diseaseCell.textContent.trim() === "") {
+            rows[i].style.display = "none"; // Hide rows with empty disease
+        } else {
+            rows[i].style.display = ""; // Show rows with non-empty disease
+        }
+    }
+}
+
+function filterSelectedDiseaseVars(disease_name) {
+    const table = document.getElementById("mut-table");
+    const rows = table.getElementsByTagName("tr");
+
+    for (let i = 1; i < rows.length; i++) { // Start from 1 to skip the header row
+        const diseaseCell = rows[i].getElementsByTagName("td")[7]; // disease name
+        if (diseaseCell && diseaseCell.textContent.trim() !== disease_name) {
+            rows[i].style.display = "none"; // Hide unselected variants
+        } else {
+            rows[i].style.display = ""; // Show variants for selected disease
+        }
+    }
+}
+
+function filterAllVUS() {
+    const table = document.getElementById("mut-table");
+    const rows = table.getElementsByTagName("tr");
+
+    for (let i = 1; i < rows.length; i++) { // Start from 1 to skip the header row
+        const clinsigCell = rows[i].getElementsByTagName("td")[2]; // CLINSIG
+        if (clinsigCell.textContent.trim() === "VUS") {
+            rows[i].style.display = ""; // Show VUS rows
+        } else {
+            rows[i].style.display = "none";
+        }
+    }
+}
+
+
+function resetMutTable() {
+    const table = document.getElementById("mut-table");
+    const rows = table.getElementsByTagName("tr");
+    
+    for (let i = 1; i < rows.length; i++) { // Start from 1 to skip the header row
+        rows[i].style.display = "";
+    }
 }
 
 function clickMut(trDiv) {
@@ -356,7 +504,11 @@ function showPredictionResult(uniprotID, aaChange) {
             // Create description line above the plot
             let descriptionText = '';
             if (data.submitted_disease) {
-                descriptionText = `<div class="mb-2 text-center small"><strong>Submitted disease:</strong> ${data.submitted_disease} &nbsp; <strong>Predicted score:</strong> ${data.target_dis_score}</div>`;
+                descriptionText = `
+                    <div class="mb-2 text-start fs-6">
+                        <strong>Submitted disease:</strong> ${data.submitted_disease}<br>
+                        <strong>Predicted score:</strong> ${data.target_dis_score}
+                    </div>`;
             }
             // Create image element
             const img = document.createElement('img');

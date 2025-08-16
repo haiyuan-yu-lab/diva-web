@@ -98,7 +98,9 @@ def variant_detail(request, uniprot_acc, aa_change):
     pred_topk_dis_scores = variant.get_topk_scores()
     topk_dis_list = []
     topk_dis_scores = []
-    if dis_score_kde_xy is None or target_dis_score is None:
+    target_disease_clean = Disease.objects.filter(emb_index=variant.disease_label_idx).first()
+    
+    if dis_score_kde_xy is None or target_dis_score is None or target_disease_clean is None:
         return JsonResponse({
             'variant': {
                 'id': variant.var_id,
@@ -130,7 +132,6 @@ def variant_detail(request, uniprot_acc, aa_change):
             topk_dis_list.append((rec_dis.name, round(float(dis_score), 4)))
 
     target_disease = variant.disease.name_display
-    target_disease_clean = Disease.objects.filter(emb_index=variant.disease_label_idx).first()
     disease_label = target_disease_clean.name_display
     if disease_label != target_disease:
         target_disease = '{} ({})'.format(target_disease, disease_label)

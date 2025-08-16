@@ -108,8 +108,6 @@
                     <div class="card-header" style="font-size: 25;"><b>List of Variants</b></div>
                     <div id="info-container" class="container px-1" style="overflow-y: auto;">
                         <div class="card mb-4 h-100 px-4 py-2" style="max-height: 400px">
-                            {% comment %} <button id="select-pathogenic-btn" class="btn btn-sm btn-outline-danger mb-2" onclick="selectAllPathogenic()">Select residues with pathogenic mutations</button>
-                            <button class="btn btn-sm btn-outline-warning mb-4" onclick="selectAllVUS()">Select residues with VUS</button> {% endcomment %}
                             {% comment %} <input type="text" id="selected-residues" class="form-control" placeholder="e.g. 1-5,8,12,14-17" value="" aria-describedby="update-button"> {% endcomment %}
                             <div class="mb-2 text-left">Select by disease annotation:</div>
                             <div class="input-group">
@@ -120,13 +118,31 @@
                                     {% endfor %}
                                 </select>
                             </div>
+                            <!-- <button id="select-disvar-btn" class="btn btn-sm btn-outline-danger mb-2" onclick="selectDiseaseSpecific()">Select variants with disease prediction</button> -->
+                            <!-- <button class="btn btn-sm btn-outline-warning mb-4" onclick="selectAllVUS()">Select VUS variants</button> -->
+                             {% comment %} <label class="form-check-label" style="cursor: pointer;">
+                                <input type="radio" name="selectDiseaseVar" class="form-check-input" onclick="selectDiseaseSpecific()">
+                                Select disease-specified variants
+                            </label>
+                             <label class="form-check-label" style="cursor: pointer;">
+                                <input type="radio" name="selectVUS" class="form-check-input" onclick="selectAllVUS()">
+                                Select VUS variants
+                            </label> {% endcomment %}
+                            <div class="form-check form-check-inline" style="margin-right: 1px;">
+                                <input class="form-check-input" type="checkbox" id="vusCheckbox" onclick="toggleVariantFilter()">
+                                <label class="form-check-label" for="vusCheckbox">Select VUS variants</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="checkbox" id="disvarCheckbox" onclick="toggleVariantFilter()">
+                                <label class="form-check-label" for="disvarCheckbox">Select disease-specified variants</label>
+                            </div>
                             <button class="btn btn-sm btn-outline-dark" id="update-button" for="update-button" onclick="resetByButton()">Reset</button>
                         </div>
                         <div class="row justify-content-center">
                             <div class="col-11 py-2 h-50 mb-2">
                                 <div id="mut-table-div" class="card border-dark table-responsive" style="max-height: 220px; overflow-y: scroll;">
                                     <table id="mut-table" class="table mb-0 table-sm table-bordered table-striped table-hover" style="width: 100%; font-size: 12px;">
-                                        <thead>
+                                        <thead class="sticky-top bg-light">
                                             <tr>
                                                 <th scope="col">Protein</th>
                                                 <th scope="col">Mutation</th>
@@ -230,7 +246,7 @@
     document.addEventListener('DOMContentLoaded', function() {
         initializeProteinViewer(protLength, allVariantPositions);
     });
-    
+
 </script>
 
 <!-- Optional CSS for Highlighting -->
