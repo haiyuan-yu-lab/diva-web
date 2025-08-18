@@ -79,20 +79,20 @@ function showSelectedDisease(id, selectElement) {
         // console.log("All disease data:", diseaseVariants);
         
         // Highlight disease-specific variants
-        diseaseVariants.forEach(pos => {
-            if (pos >= 1 && pos <= protLength) {
-                mainSvgContainer.append("rect")
-                    .attr("class", "variant-highlight")
-                    .attr("x", (pos - 1) * residueWidth)
-                    .attr("y", 0)
-                    .attr("width", 1.5 * residueWidth)
-                    .attr("height", 20)
-                    .attr("fill", diseaseColor)
-                    .attr("pos", pos)  // Store position as attribute
-                    .append("title")  // Enhanced tooltip
-                    .text(`${selectedDisease} variant at position ${pos}`);
-            }
-        });
+        // diseaseVariants.forEach(pos => {
+        //     if (pos >= 1 && pos <= protLength) {
+        //         mainSvgContainer.append("rect")
+        //             .attr("class", "variant-highlight")
+        //             .attr("x", (pos - 1) * residueWidth)
+        //             .attr("y", 0)
+        //             .attr("width", 1.5 * residueWidth)
+        //             .attr("height", 20)
+        //             .attr("fill", diseaseColor)
+        //             .attr("pos", pos)  // Store position as attribute
+        //             .append("title")  // Enhanced tooltip
+        //             .text(`${selectedDisease} variant at position ${pos}`);
+        //     }
+        // });
         const diseaseCheckbox = document.getElementById('disvarCheckbox');
         if (diseaseCheckbox) diseaseCheckbox.checked = false;
         // Apply to variant table
