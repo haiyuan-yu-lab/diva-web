@@ -1,0 +1,48 @@
+version: "3.9"
+services:
+  db:
+    image: postgres:13.0-alpine
+    environment:
+      - POSTGRES_DB=${DJANGO_DB_NAME}
+      - POSTGRES_USER=${DJANGO_DB_USER}
+      - POSTGRES_PASSWORD=${DJANGO_DB_PASSWORD}
+    ports:
+      - 5432:5432
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready"]
+      interval: 30s
+      timeout: 5s
+      retries: 10 # this might seem too many retries, but there is data being copied...
+    volumes:
+      - db_data:/var/lib/postgresql/data/
+    # env_file:
+    #   - ./.env.db
+    networks:
+      - divanet
+    restart: unless-stopped
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # command: python manage.py runserver 0.0.0.0:8000
+    # command: gunicorn server.wsgi:application --bind 0.0.0.0:8000 -w 2
+    volumes:
+      # - ./static:/app/staticfiles
+      - .:/app
+    ports:
+      - 8402:8402
+    env_file: 
+      - .env
+    networks:
+      - divanet
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+networks:
+  divanet:
+    name: divanet
+    external: false
+
+volumes:
+  db_data:
