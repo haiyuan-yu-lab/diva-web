@@ -34,6 +34,7 @@ def load_protein(fpath: Path, selected_prots = None) -> Dict:
     for i, record in df_protein.iterrows():
         insert_buffer.append(
                 Protein(uniprot_acc=record['UniProt'],
+                        entry_id=record['ID'],
                         entry_name=record['name'],
                         gene_name=record['gene'],
                         length=record['length'],
@@ -57,6 +58,7 @@ def create_protein_isoform_objects(isoform_dict: Dict):
         if canonical:
             insert_buffer.append(
                 Protein(uniprot_acc=uniprot,
+                        entry_id=canonical.entry_id,
                         entry_name=canonical.entry_name,
                         gene_name=canonical.gene_name,
                         description=canonical.description,

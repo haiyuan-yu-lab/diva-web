@@ -1,6 +1,6 @@
-# python manage.py load_protein \
-#     --protein_data_dir ./static/data/uniprot \
-#     --variant_files ./static/data/training_vars_pred.csv ./static/data/sample/vus_pred_sample.csv
+python manage.py load_protein \
+    --protein_data_dir ./static/data/uniprot \
+    --variant_files ./static/data/training_vars_pred.csv ./static/data/sample/vus_pred_sample.csv
 
 python manage.py load_variants \
     --disease_info_file ./static/data/vocab/dis_vocab_desc_all.csv \

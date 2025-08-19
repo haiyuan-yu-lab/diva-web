@@ -83,7 +83,8 @@ def load_variants(variant_fpath: Path, pred_result_pickle: Path = None, dis_scor
     for i, record in tqdm(df_vars.iterrows(), total=len(df_vars)):
         if record['source'] == 'gnomad':
             continue
-        coord = record['POS'] if not math.isnan(record['POS']) else None
+        chrom = record['CHR'] if not isinstance(record['CHR'], float) else None
+        coord = record['POS'] if pd.notna(record['CHR']) else None
         var_id = '{}_{}{}{}'.format(record['UniProt'], record['REF_AA'], record['Protein_position'], record['ALT_AA'])
         var_disease = Disease.objects.filter(name=record[dis_col]).first()
         
@@ -95,11 +96,15 @@ def load_variants(variant_fpath: Path, pred_result_pickle: Path = None, dis_scor
         clinsig = record['Pathogenicity'] if 'Pathogenicity' in record else 'VUS'
         target_dis_score = record['pos_score'] if not math.isnan(record['pos_score']) else None
         target_dis_idx = record['pheno_idx']  # 0 if not in vocabulary ('[UNK]')
+        gene_name = record['GeneSymbol'].split(';')[0] if record['GeneSymbol'] else ''
+        ref_n = record['REF_N'] if pd.notna(record['REF_N']) else None
+        alt_n = record['ALT_N'] if pd.notna(record['ALT_N']) else None
         protein, created = Protein.objects.get_or_create(
             uniprot_acc=record['UniProt'],
             defaults={
-                "entry_name": '{}_HUMAN'.format(record['UniProt'].split('-')[0]),
-                "gene_name": record['GeneSymbol'],
+                "entry_id": '{}_HUMAN'.format(record['UniProt'].split('-')[0]),
+                "entry_name": '',
+                "gene_name": gene_name,
                 "length": record['prot_length']
             }
         )
@@ -107,10 +112,10 @@ def load_variants(variant_fpath: Path, pred_result_pickle: Path = None, dis_scor
         variant = Variant(uniprot_acc=protein,
                           source=record['source'],
                           var_id=var_id,
-                          chrom=record['CHR'],
+                          chrom=chrom,
                           coord_hg38=coord,
-                          ref_n=record['REF_N'],
-                          alt_n=record['ALT_N'],
+                          ref_n=ref_n,
+                          alt_n=alt_n,
                           resnum=record['Protein_position'],
                           ref_aa=record['REF_AA'],
                           alt_aa=record['ALT_AA'],
