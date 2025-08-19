@@ -1,5 +1,7 @@
 # Static data
 static/data/
+static/admin/
+staticfiles/
 
 # Byte-compiled / optimized / compiled files
 __pycache__/
