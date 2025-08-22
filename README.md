@@ -1,6 +1,6 @@
 # Web application for disease-specific variant pathogenicity prediction
 
-Source code for Django Web application, data is not included.
+Source code for Django Web application, data is not included. Accessible at https://diva.yulab.org/
 
 ## Project Structure
 
@@ -47,12 +47,23 @@ Use `docker-compose` commands (or `docker compose` if `docker-compose` command d
 2. Update database (inside the server bash)
     - `sh load_data.sh` (modify data file paths if necessary)
 
+## To apply changes in production:
+To apply changes for updates in HTML templates or Django code in production:  
+- To apply HTML template changes: restart only the Django web service:
+  `docker-compose restart web`  
+  (necessary due to Django's template chaching with `DEBUG=False` in production)
+- To apply changes in python codes: both rebuild and restart are needed: 
+  `docker-compose up -d --build web`
+
+*Note: `web` is the Django web service name as specified in `docker-compose.yml`. Check this with `docker-compose config --services`*
+
+
 ## Access the webserver:
 1. Locally (development):
     - [server ip]:[host port] (`localhost:8402` as defined in `docker-compose.yml`)
 2. Publicly (production):
     - Make sure the webserver is running smoothly on your server
-    - Contact the server owner/technician to set up the proxy to the public domain
+    - Contact the server owner/technician (BioHPC) to request a subdomain
   
 ## Contact
 Please contact yl986@cornell.edu if you have any questions..
