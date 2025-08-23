@@ -30,7 +30,7 @@ DEBUG = os.environ.get('DEBUG', '0').lower() in ['1', 'true', 'yes']
 
 # ALLOWED_HOSTS = []
 ALLOWED_HOSTS = os.getenv('ALLOWED_HOSTS', '*').split(',')
-
+CSRF_TRUSTED_ORIGINS = ["http://diva.yulab.org", "https://diva.yulab.org", ]
 # Application definition
 
 INSTALLED_APPS = [
