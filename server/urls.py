@@ -27,5 +27,6 @@ urlpatterns = [
     path('about/', views.about, name='about'),
     path('<str:uniprot_acc>/<str:aa_change>/', views.variant_detail, name='variant_detail'),
     path('protsearch/', views.protsearch, name='protsearch'),
+    path("get_proteins/", views.get_proteins, name="get_proteins"),
     path('<str:uniprot_acc>/', views.protein_detail, name='protein_detail')
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -10,6 +10,7 @@ import base64
 import pandas as pd
 from tempfile import NamedTemporaryFile
 # import plotly.express as px
+from django.views.decorators.http import require_GET
 from scipy import stats
 import seaborn as sns
 import matplotlib
@@ -17,6 +18,26 @@ matplotlib.use('Agg')  # Use non-interactive backend
 
 import matplotlib.pyplot as plt
 # Create your views here.
+
+
+@require_GET
+def get_proteins(request):
+    query = request.GET.get("q", "").strip()
+    search_type = request.GET.get("type", "uniprot")
+    print(search_type)
+    if not query:
+        return JsonResponse([], safe=False)
+    if search_type == 'uniprot':
+        proteins = Protein.objects.filter(uniprot_acc__icontains=query)[:50]
+        data = [{"id": p.uniprot_acc, "text": p.uniprot_acc} for p in proteins]
+    else:
+        proteins = Protein.objects.filter(gene_name__icontains=query).exclude(gene_name='')[:50]
+        data = [{"id": p.gene_name, "text": p.gene_name} for p in proteins]
+    # else:  # uniprot search
+    #     proteins = Protein.objects.filter(uniprot_acc__icontains=query)[:50]
+    #     data = [{"id": p.uniprot_acc, "text": p.uniprot_acc} for p in proteins]
+    
+    return JsonResponse(data, safe=False)
 
 
 def index(request):
