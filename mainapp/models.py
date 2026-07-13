@@ -68,7 +68,11 @@ class Variant(models.Model):
     afmis_score = models.FloatField(null=True, blank=True)
     pred_topk_indices = models.BinaryField(null=True)
     pred_topk_scores = models.BinaryField(null=True)
+    pred_topk_zscores = models.BinaryField(null=True)
+    pred_topk_comb_zscores = models.BinaryField(null=True)
     pred_dis_label_score = models.FloatField(null=True, blank=True)
+    pred_dis_label_z_score = models.FloatField(null=True, blank=True)
+    pred_comb_score = models.FloatField(null=True, blank=True)
     # pred_dis_scores = models.BinaryField(null=True)
     score_kde = models.BinaryField(null=True)
 
@@ -89,12 +93,16 @@ class Variant(models.Model):
         if pred_dict is None:
             self.pred_topk_indices = None
             self.pred_topk_scores = None
+            self.pred_topk_zscores = None
+            self.pred_topk_comb_zscores = None
             # self.pred_dis_scores = None
             self.score_kde = None
             self.disease_label_idx = None
         else:
             self.pred_topk_indices = pickle.dumps(pred_dict['topk_indices'])
             self.pred_topk_scores = pickle.dumps(pred_dict['topk_scores'])
+            self.pred_topk_zscores = pickle.dumps(pred_dict['topk_zscores'])
+            self.pred_topk_comb_zscores = pickle.dumps(pred_dict['topk_comb_zscores'])
             # self.pred_dis_scores = pickle.dumps(pred_dict['dis_score'])
             self.disease_label_idx = pred_dict['label']
             if score_kde is not None:
@@ -120,6 +128,16 @@ class Variant(models.Model):
     def get_topk_scores(self):
         if self.pred_topk_scores is not None:
             return pickle.loads(self.pred_topk_scores)
+        return None
+
+    def get_topk_zscores(self):
+        if self.pred_topk_zscores is not None:
+            return pickle.loads(self.pred_topk_zscores)
+        return None
+
+    def get_topk_comb_zscores(self):
+        if self.pred_topk_comb_zscores is not None:
+            return pickle.loads(self.pred_topk_comb_zscores)
         return None
 
 

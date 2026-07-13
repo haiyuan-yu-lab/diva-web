@@ -14,11 +14,10 @@ Prepare the required data files under `static/data`.
 
 ```
 static/data/
-├── all_vars_in_training.csv
 ├── var_topk_dis_res_dict.pkl
 ├── vus_topk_dis_res_dict.pkl
-├── dis_var_kde_xy_list.pkl
-├── dis_vus_kde_xy_list.pkl
+├── dis_var_z_kde_xy_list.pkl
+├── dis_vus_z_kde_xy_list.pkl
 ├── training_vars_pred.csv
 ├── vus_pred_info.csv
 ├── uniprot
@@ -28,6 +27,22 @@ static/data/
     ├── dis_vocab_desc_all.csv
     └── mondo_parsed_dict.json
 ```
+
+### Data format
+
+* Top-K result dictionary
+  * Files: `var_topk_dis_res_dict.pkl` and `vus_topk_dis_res_dict.pkl`
+  * Format: a pickled Python dictionary keyed by `variant_id`
+  * Each `variant_id` maps to a dictionary with the following fields:
+
+    | Field | Type / shape | Description |
+    | --- | --- | --- |
+    | `topk_scores` | `numpy.ndarray`, shape `(100,)` | Predicted disease specificity scores for the top 100 disease predictions. |
+    | `topk_indices` | `numpy.ndarray`, shape `(100,)` | Disease vocabulary indices corresponding to `topk_scores`. |
+    | `label` | `numpy.int64`, scalar | Index of the known/assigned disease label for the variant. |
+    | `topk_zscores` | `numpy.ndarray`, shape `(100,)` | Z-scores for the top 100 disease predictions. |
+    | `topk_comb_zscores` | `numpy.ndarray`, shape `(100,)` | Combined Z-scores for the top 100 disease predictions. |
+
 
 ## Build and run servers:
 Use `docker-compose` commands (or `docker compose` if `docker-compose` command doesn't exist)

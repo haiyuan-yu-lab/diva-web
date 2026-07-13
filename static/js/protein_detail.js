@@ -177,7 +177,10 @@ function resetByButton() {
     if (diseaseSelect) {
         diseaseSelect.value = "empty";
     }
-
+    const variantSearch = document.getElementById('variant-search');
+    if (variantSearch) {
+        variantSearch.value = '';
+    }
     // Remove prediction results
     const predPlotContainer = document.getElementById('plot-container');
     if (predPlotContainer) {
@@ -233,77 +236,49 @@ function toggleVariantFilter() {
     
 }
 
-// function filterVariantTable({ clinsig = null, diseaseName = null, excludeEmptyDisease = false } = {}) {
-//     const table = document.getElementById("mut-table");
-//     const rows = table.getElementsByTagName("tr");
 
-//     for (let i = 1; i < rows.length; i++) { // Start from 1 to skip the header row
-//         const clinsigCell = rows[i].getElementsByTagName("td")[2]; // CLINSIG
-//         const diseaseCell = rows[i].getElementsByTagName("td")[7]; // Disease name
+function rowMatchesVariantSearch(row) {
+    const searchInput = document.getElementById('variant-search');
+    const searchText = searchInput ? searchInput.value.trim() : '';
 
-//         const clinsigMatch = clinsig ? clinsigCell.textContent.trim() === clinsig : true;
-//         const diseaseMatch = diseaseName ? diseaseCell.textContent.trim() === diseaseName : true;
-//         const excludeEmptyMatch = excludeEmptyDisease ? diseaseCell.textContent.trim() !== "" : true;
+    if (searchText === '') {
+        return true;
+    }
 
-//         if (clinsigMatch && diseaseMatch && excludeEmptyMatch) {
-//             rows[i].style.display = ""; // Show matching rows
-//         } else {
-//             rows[i].style.display = "none"; // Hide non-matching rows
-//         }
-//     }
-// }
+    const mutationCell = row.cells[1];
+    if (!mutationCell) {
+        return false;
+    }
 
-// function toggleDiseaseSpecific() {
-//     const vusCheckbox = document.getElementById('vusCheckbox');
-//     const diseaseCheckbox = document.getElementById('disvarCheckbox');
+    const mutation = mutationCell.textContent.trim();
+    const position = mutation.slice(1, -1);
 
-//     if (vusCheckbox.checked && diseaseCheckbox.checked) {
-//         filterVUSAndDiseaseVars();
-//     } else if (diseaseCheckbox.checked) {
-//         filterDiseaseVars();
-//     } else if (vusCheckbox.checked) {
-//         filterVUS();
-//     } else {
-//         resetMutTable(); // Clear effect when both are unchecked
-//     }
-// }
+    return position.startsWith(searchText);
+}
 
 function filterVUSAndDiseaseVars(disease_label) {
     const table = document.getElementById("mut-table");
     const rows = table.getElementsByTagName("tr");
 
-    for (let i = 1; i < rows.length; i++) { // Start from 1 to skip the header row
-        const clinsigCell = rows[i].getElementsByTagName("td")[2]; // CLINSIG
-        const diseaseCell = rows[i].getElementsByTagName("td")[7]; // Disease name
-        if (disease_label === "") {
-            if (clinsigCell.textContent.trim() === "VUS" && diseaseCell.textContent.trim() !== "") {
-                rows[i].style.display = ""; // Show rows matching both criteria
-            } else {
-                rows[i].style.display = "none";
-            }
-        } else {
-            if (clinsigCell.textContent.trim() === "VUS" && diseaseCell.textContent.trim() === disease_label) {
-                rows[i].style.display = ""; // Show rows matching both criteria
-            } else {
-                rows[i].style.display = "none";
-            }
-        }
-        
+    for (let i = 1; i < rows.length; i++) {
+        const clinsigCell = rows[i].getElementsByTagName("td")[2];
+        const diseaseCell = rows[i].getElementsByTagName("td")[6];
+        const matchesDisease = disease_label === "" || diseaseCell.textContent.trim() === disease_label;
+        const matchesFilter = clinsigCell.textContent.trim() === "VUS" && diseaseCell.textContent.trim() !== "" && matchesDisease;
+
+        rows[i].style.display = matchesFilter && rowMatchesVariantSearch(rows[i]) ? "" : "none";
     }
 }
-
 
 function filterAllDiseaseVars() {
     const table = document.getElementById("mut-table");
     const rows = table.getElementsByTagName("tr");
 
-    for (let i = 1; i < rows.length; i++) { // Start from 1 to skip the header row
-        const diseaseCell = rows[i].getElementsByTagName("td")[7]; // disease name
-        if (diseaseCell && diseaseCell.textContent.trim() === "") {
-            rows[i].style.display = "none"; // Hide rows with empty disease
-        } else {
-            rows[i].style.display = ""; // Show rows with non-empty disease
-        }
+    for (let i = 1; i < rows.length; i++) {
+        const diseaseCell = rows[i].getElementsByTagName("td")[6];
+        const matchesFilter = diseaseCell && diseaseCell.textContent.trim() !== "";
+
+        rows[i].style.display = matchesFilter && rowMatchesVariantSearch(rows[i]) ? "" : "none";
     }
 }
 
@@ -311,27 +286,24 @@ function filterSelectedDiseaseVars(disease_name) {
     const table = document.getElementById("mut-table");
     const rows = table.getElementsByTagName("tr");
 
-    for (let i = 1; i < rows.length; i++) { // Start from 1 to skip the header row
-        const diseaseCell = rows[i].getElementsByTagName("td")[7]; // disease name
-        if (diseaseCell && diseaseCell.textContent.trim() !== disease_name) {
-            rows[i].style.display = "none"; // Hide unselected variants
-        } else {
-            rows[i].style.display = ""; // Show variants for selected disease
-        }
+    for (let i = 1; i < rows.length; i++) {
+        const diseaseCell = rows[i].getElementsByTagName("td")[6];
+        const matchesFilter = diseaseCell && diseaseCell.textContent.trim() === disease_name;
+
+        rows[i].style.display = matchesFilter && rowMatchesVariantSearch(rows[i]) ? "" : "none";
     }
 }
+
 
 function filterAllVUS() {
     const table = document.getElementById("mut-table");
     const rows = table.getElementsByTagName("tr");
 
-    for (let i = 1; i < rows.length; i++) { // Start from 1 to skip the header row
-        const clinsigCell = rows[i].getElementsByTagName("td")[2]; // CLINSIG
-        if (clinsigCell.textContent.trim() === "VUS") {
-            rows[i].style.display = ""; // Show VUS rows
-        } else {
-            rows[i].style.display = "none";
-        }
+    for (let i = 1; i < rows.length; i++) {
+        const clinsigCell = rows[i].getElementsByTagName("td")[2];
+        const matchesFilter = clinsigCell.textContent.trim() === "VUS";
+
+        rows[i].style.display = matchesFilter && rowMatchesVariantSearch(rows[i]) ? "" : "none";
     }
 }
 
@@ -339,9 +311,9 @@ function filterAllVUS() {
 function resetMutTable() {
     const table = document.getElementById("mut-table");
     const rows = table.getElementsByTagName("tr");
-    
-    for (let i = 1; i < rows.length; i++) { // Start from 1 to skip the header row
-        rows[i].style.display = "";
+
+    for (let i = 1; i < rows.length; i++) {
+        rows[i].style.display = rowMatchesVariantSearch(rows[i]) ? "" : "none";
     }
 }
 
@@ -405,74 +377,9 @@ function fetchVariantData(uniprotID, aaChange) {
     });
 }
 
-// function displayVariantPlot(plotData, variant) {
-//     console.log('Display variant prediction result');
-//     console.log(variant);
-//     // Remove previous plot if exists
-//     if (currentPredPlotContainer) {
-//         currentPredPlotContainer.remove();
-//     }
-//     console.log(variant)
-//     // Create container for plot
-//     currentPredPlotContainer = $('<div>', {
-//         id: 'variant-pred-plot',
-//         class: 'mt-4 p-3 bg-white border rounded'
-//     }).insertAfter('#variant-plot');
-    
-//     // Add title
-//     $('<h5>', {
-//         text: `Analysis for ${variant.id}`,
-//         class: 'mb-3'
-//     }).appendTo(currentPredPlotContainer);
-    
-//     // Add the plot image
-//     $('<img>', {
-//         src: `data:image/png;base64,${plotData}`,
-//         class: 'img-fluid',
-//         alt: 'Variant distribution plot'
-//     }).appendTo(currentPredPlotContainer);
-    
-//     // Add variant details
-//     let details = $('<div>', { class: 'mt-3' }).appendTo(currentPredPlotContainer);
-//     // $('<p>', { html: `<strong>Clinical Significance:</strong> ${variant.clnsig}` }).appendTo(details);
-//     // $('<p>', { html: `<strong>Disease:</strong> ${variant.disease_name || 'Not specified'}` }).appendTo(details);
-// }
 
 // Global variable to track current plot
 let currentPredPlot = undefined;
-
-// function showVariantPlot(variantId) {
-//     // Show loading state
-//     const currentPredPlotContainer = document.getElementById('plot-container');
-//     currentPredPlotContainer.style.display = 'block';
-//     document.getElementById('kde-plot').innerHTML = '<p>Loading...</p>';
-    
-//     // Fetch and render plot
-//     fetch(`${variantId}`)
-//         .then(response => response.json())
-//         .then(figJson => {
-//             // Update title
-//             document.getElementById('plot-title').textContent = 
-//                 `Distribution for ${variantId}`;
-            
-//             // Destroy previous plot if exists
-//             if (currentPredPlot) {
-//                 Plotly.purge('kde-plot');
-//             }
-            
-//             // Render new plot
-//             currentPredPlot = Plotly.newPlot(
-//                 'kde-plot', 
-//                 figJson.data, 
-//                 figJson.layout
-//             );
-//         })
-//         .catch(error => {
-//             console.error('Error loading plot:', error);
-//             document.getElementById('kde-plot').innerHTML = 
-//                 '<p class="text-danger">Failed to load plot</p>';
-//         });
-// }
 
 
 function showPredictionResult(uniprotID, aaChange) {
@@ -490,6 +397,10 @@ function showPredictionResult(uniprotID, aaChange) {
     // diseasesTable.innerHTML = '<tr><td colspan="2" class="text-center py-2">Loading...</td></tr>';
     // console.log(tableContainer);
     const url = `${aaChange}/`;
+    const formatScore = (value, digits = 3) => {
+        const number = Number(value);
+        return Number.isFinite(number) ? number.toFixed(digits) : 'N/A';
+    };
 
     fetch(url)
         .then(response => response.json())
@@ -505,9 +416,29 @@ function showPredictionResult(uniprotID, aaChange) {
             let descriptionText = '';
             if (data.submitted_disease) {
                 descriptionText = `
-                    <div class="mb-2 text-start fs-6">
-                        <strong>Submitted disease:</strong> ${data.submitted_disease}<br>
-                        <strong>Predicted score:</strong> ${data.target_dis_score}
+                    <div class="mb-2 text-start fs-6 position-relative">
+                        <strong>Submitted disease:</strong><br>${data.submitted_disease}<br>
+                        <strong>Disease-specificity scores:</strong>
+                        <div class="score-summary mt-1 ms-3 text-start">
+                            <div class="score-row">
+                                <span class="label-with-tip">
+                                    Normalized (z-score)
+                                    <span class="help-tip score-help-tip">
+                                        <p>Relative support for this disease compared with all candidate diseases for the selected variant. Higher values indicate stronger relative support.</p>
+                                    </span>
+                                </span>
+                                <span class="score-value">${data.target_dis_zscore}</span>
+                            </div>
+                            <div class="score-row">
+                                <span class="label-with-tip">
+                                    Raw similarity
+                                    <span class="help-tip score-help-tip">
+                                        <p>Cosine similarity between the variant and disease representations before normalization.</p>
+                                    </span>
+                                </span>
+                                <span class="score-value">${data.target_dis_score}</span>
+                            </div>
+                        </div>
                     </div>`;
             }
             // Create image element
@@ -537,19 +468,66 @@ function showPredictionResult(uniprotID, aaChange) {
                 // window.addEventListener('resize', updateSize);
             };
              // Diseases table
-            // diseasesTable.innerHTML = '<tr> <th>Disease</th> </tr>'
-            // console.log(data.diseases);
             diseasesTable.innerHTML = `
-                <tr> 
-                    <th>Disease Name</th>
-                    <th>Score</th> 
-                </tr>` +  
-                data.diseases.map(disease => `
-                    <tr>
-                        <td class="small">${disease[0]}</td> 
-                        <td class="small">${disease[1]}</td> 
-                    </tr>
-                `).join(''); 
+            <tr>
+                <th>Disease Name</th>
+                <th>
+                    <span class="label-with-tip">
+                        DIVA combined score
+                        <span
+                            class="help-tip score-help-tip floating-score-help-tip"
+                            data-tooltip="Combined prediction score integrating variant deleteriousness and disease specificity. Higher values indicate stronger evidence that the variant is both deleterious and associated with the selected disease.">
+                        </span>
+                    </span>
+                </th>
+            </tr>` +
+            data.diseases.map((disease, index) => `
+                <tr class="prediction-row" data-detail-row="disease-score-detail-${index}">
+                    <td class="small">${disease[0]}</td>
+                    <td class="small">${disease[3]}</td>
+                </tr>
+                <tr id="disease-score-detail-${index}" class="prediction-detail-row" style="display: none;">
+                    <td colspan="2" class="small text-start">
+                        <div class="score-summary mt-1">
+                            <div class="score-row">
+                                <span>Raw similarity</span>
+                                <span class="score-value">${disease[1]}</span>
+                            </div>
+                            <div class="score-row">
+                                <span>Normalized (z-score)</span>
+                                <span class="score-value">${disease[2]}</span>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        document.querySelectorAll('.floating-score-help-tip').forEach(tip => {
+            tip.addEventListener('mouseenter', event => {
+                const tooltip = document.createElement('div');
+                tooltip.className = 'floating-tooltip-box';
+                tooltip.textContent = event.currentTarget.dataset.tooltip;
+                document.body.appendChild(tooltip);
+
+                const rect = event.currentTarget.getBoundingClientRect();
+                tooltip.style.left = `${rect.right - tooltip.offsetWidth}px`;
+                tooltip.style.top = `${rect.bottom + 8}px`;
+
+                event.currentTarget._tooltip = tooltip;
+            });
+
+            tip.addEventListener('mouseleave', event => {
+                event.currentTarget._tooltip?.remove();
+                event.currentTarget._tooltip = null;
+            });
+        });
+
+        diseasesTable.querySelectorAll('.prediction-row').forEach(row => {
+            row.addEventListener('click', () => {
+                const detailRow = document.getElementById(row.dataset.detailRow);
+                detailRow.style.display = detailRow.style.display === 'none' ? '' : 'none';
+            });
+        });
+        
                 
             img.onerror = () => {
                 plotElement.innerHTML = '<div class="alert alert-danger">Failed to load image</div>';
@@ -562,27 +540,6 @@ function showPredictionResult(uniprotID, aaChange) {
             // diseasesTable.innerHTML = ''
         });
 }
-
-// function clickMut(row) {
-//     // Remove highlight from previously selected row
-//     if (currentSelectedVariant) {
-//         document.getElementById(currentSelectedVariant).classList.remove('table-primary');
-//     }
-    
-//     // Highlight the clicked row
-//     row.classList.add('table-primary');
-//     currentSelectedVariant = row.id;
-    
-//     // Extract variant data from the row
-//     const position = extractResiduePosition(row.cells[1].textContent); // From AA change (e.g., "p.Arg123Gln" → 123)
-//     const diseaseName = row.cells[5].textContent;
-//     const clnsig = row.cells[2].textContent;
-//     const mondoId = row.cells[4].textContent;
-    
-//     // Highlight the residue on the protein visualization
-//     highlightResidue(position, clnsig);
-    
-// }
 
 
 function extractResiduePosition(aaChange) {
@@ -647,21 +604,3 @@ function displayDiseaseInfo(position, diseaseName, clnsig, mondoId) {
     
     infoContainer.innerHTML = html;
 }
-
-// Add this CSS to your stylesheet
-{/* <style>
-.table-primary {
-    background-color: #cfe2ff !important;
-}
-.residue-highlight {
-    opacity: 0.8;
-    transition: all 0.2s ease;
-}
-.residue-highlight:hover {
-    opacity: 1;
-    stroke-width: 2px !important;
-}
-#disease-info-container {
-    transition: all 0.3s ease;
-}
-</style> */}

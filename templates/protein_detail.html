@@ -60,8 +60,8 @@
                                 </table>
                             </div>
                         </div>
-                        <div class="row mx-1 mb-1">
-                            <div class="col-7">
+                        <div class="row mx-0 mb-1">
+                            <div class="col-6">
                                 <div id="plot-container" class="mt-3 px-0" style="display: none;">
                                     <div class="card">
                                         <div class="card-header" style="font-size: 25;">
@@ -73,7 +73,7 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-5 px-0">
+                            <div class="col-6 px-0">
                                 <!-- Diseases Table Column (40% width) -->
                                 <div id="disease-table-container" class="mt-3" style="display: none;">
                                     <div class="card">
@@ -140,18 +140,25 @@
                         </div>
                         <div class="row justify-content-center">
                             <div class="col-11 py-2 h-50 mb-2">
+                                <input
+                                    type="text"
+                                    id="variant-search"
+                                    class="form-control form-control-sm mb-2"
+                                    placeholder="Search by variant position (e.g. 123)"
+                                    oninput="toggleVariantFilter()"
+                                >
                                 <div id="mut-table-div" class="card border-dark table-responsive" style="max-height: 220px; overflow-y: scroll;">
                                     <table id="mut-table" class="table mb-0 table-sm table-bordered table-striped table-hover" style="width: 100%; font-size: 12px;">
                                         <thead class="sticky-top bg-light">
                                             <tr>
-                                                <th scope="col">Protein</th>
-                                                <th scope="col">Mutation</th>
-                                                <th scope="col">CLNSIG</th>
-                                                <th scope="col">AlphaMissense</th>
-                                                <th scope="col">DIVA-deleteriousness</th>
-                                                <th scope="col">Source</th>
-                                                <th scope="col">MONDO ID</th>
-                                                <th scope="col">Disease</th>
+                                                <th scope="col" class="align-middle">Protein</th>
+                                                <th scope="col" class="align-middle">Mutation</th>
+                                                <th scope="col" class="align-middle">CLNSIG</th>
+                                                <th scope="col" class="align-middle">AlphaMissense</th>
+                                                <th scope="col" class="align-middle">DIVA-deleteriousness</th>
+                                                <th scope="col" class="align-middle">DIVA-combined score</th>
+                                                <th scope="col" class="align-middle">Disease</th>
+                                                <th scope="col" class="align-middle">Source</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -162,13 +169,17 @@
                                                     <td>{{ variant.clnsig }}</td>
                                                     <td>{{ variant.afmis_score|floatformat:4 }}</td>
                                                     <td>{{ variant.pred_bin_score|floatformat:4 }}</td>
-                                                    <td>{{ variant.source }}</td>
-                                                    {% if variant.mondo_id != "" and variant.disease_name != "" %}
-                                                        <td><a class="text-info" href="http://purl.obolibrary.org/obo/{{ variant.mondo_id|mondo_format }}">{{ variant.mondo_id }}</a></td>
+                                                    <td>{{ variant.pred_comb_score|floatformat:4 }}</td>
+                                                    {% if variant.disease_name != "" and variant.mondo_id != "" %}
+                                                        <td>
+                                                            <a class="text-info" href="http://purl.obolibrary.org/obo/{{ variant.mondo_id|mondo_format }}">
+                                                                {{ variant.disease_name }}
+                                                            </a>
+                                                        </td>
                                                     {% else %}
-                                                        <td>{{ "" }}</td>
+                                                        <td>{{ variant.disease_name }}</td>
                                                     {% endif %}
-                                                    <td>{{ variant.disease_name }}</td>
+                                                    <td>{{ variant.source }}</td>
                                                 </tr>
                                             {% endfor %}
                                         </tbody>

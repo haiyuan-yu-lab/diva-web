@@ -115,13 +115,17 @@ def variant_detail(request, uniprot_acc, aa_change):
     dis_score_kde_xy = variant.get_dis_score_distribution()
     disease_label_idx = variant.disease_label_idx
     target_dis_score = variant.pred_dis_label_score
+    target_dis_zscore = variant.pred_dis_label_z_score
     pred_topk_dis_idx = variant.get_topk_indices()
     pred_topk_dis_scores = variant.get_topk_scores()
+    pred_topk_dis_zscores = variant.get_topk_zscores()
+    pred_topk_comb_zscores = variant.get_topk_comb_zscores()
+
     topk_dis_list = []
     topk_dis_scores = []
     target_disease_clean = Disease.objects.filter(emb_index=variant.disease_label_idx).first()
     
-    if dis_score_kde_xy is None or target_dis_score is None or target_disease_clean is None:
+    if dis_score_kde_xy is None or target_dis_score is None or target_dis_zscore is None or target_disease_clean is None:
         return JsonResponse({
             'variant': {
                 'id': variant.var_id,
@@ -135,23 +139,36 @@ def variant_detail(request, uniprot_acc, aa_change):
     plt.figure(figsize=(8, 5))
     ax = sns.lineplot(x=dis_score_kde_xy[0], y=dis_score_kde_xy[1])
     plt.fill_between(dis_score_kde_xy[0], dis_score_kde_xy[1], color='tab:blue', alpha=0.1)
-    highlight_y = 0.5
-    ax.annotate('submitted\ndisease', xy=(target_dis_score, highlight_y), xytext=(target_dis_score, highlight_y+2),
-                arrowprops=dict(arrowstyle='->', relpos=(0.5, 0), color='red'), ha='center', fontsize=12)
-    ax.set_title('Distribution of predicted disease specificity score', fontsize=14)
-    ax.set_xlabel('Predicted disease specificity score', fontsize=14)
-    ax.set_ylabel('Density', fontsize=14)
+    # highlight_y = 0.5
+    # ax.annotate('submitted\ndisease', xy=(target_dis_score, highlight_y), xytext=(target_dis_score, highlight_y+2),
+    #             arrowprops=dict(arrowstyle='->', relpos=(0.5, 0), color='red'), ha='center', fontsize=12)
+    # KDE for z-score
+    highlight_y = 0.01
+    ax.annotate('submitted\ndisease', xy=(target_dis_zscore, highlight_y), xytext=(target_dis_zscore, highlight_y+0.05),
+                arrowprops=dict(arrowstyle='->', relpos=(0.5, 0), color='red'), ha='center', fontsize=14)
+    ax.set_title('Distribution of predicted disease specificity score', fontsize=16)
+    ax.set_xlabel('Predicted disease specificity z-score', fontsize=16)
+    ax.set_ylabel('Density', fontsize=16)
     plt.tight_layout()
     buf = io.BytesIO()
-    plt.savefig(buf, format='png', dpi=200)
+    plt.savefig(buf, format='png', dpi=300)
     plt.close()
     buf.seek(0)
     img_base64 = base64.b64encode(buf.read()).decode('utf-8')
     if pred_topk_dis_idx is not None:
-        for rec_idx, dis_score in zip(pred_topk_dis_idx[:topk], pred_topk_dis_scores[:topk]):
+        for rec_idx, dis_score, dis_zscore, comb_zscore in zip(
+            pred_topk_dis_idx[:topk],
+            pred_topk_dis_scores[:topk],
+            pred_topk_dis_zscores[:topk],
+            pred_topk_comb_zscores[:topk],
+        ):
             rec_dis = Disease.objects.filter(emb_index=rec_idx).first()
-            topk_dis_list.append((rec_dis.name, round(float(dis_score), 4)))
-
+            topk_dis_list.append((
+                rec_dis.name,
+                round(float(dis_score), 4),
+                round(float(dis_zscore), 4),
+                round(float(comb_zscore), 4),
+            ))
     target_disease = variant.disease.name_display
     disease_label = target_disease_clean.name_display
     if disease_label != target_disease:
@@ -165,6 +182,7 @@ def variant_detail(request, uniprot_acc, aa_change):
         'diseases': topk_dis_list,
         'submitted_disease': target_disease,
         'target_dis_score': round(float(target_dis_score), 4),
+        'target_dis_zscore': round(float(target_dis_zscore), 4),
         'has_pred': True,
         'message': f'Get prediction data for {variant_id}',
         'plot_base64': img_base64
