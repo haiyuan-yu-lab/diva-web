@@ -1,6 +1,15 @@
 <!DOCTYPE html>
 <html lang="en" class="h-100">
 <head>
+    {% if active_tab == 'index' or active_tab == 'about' or active_tab == 'downloads' %}
+    <!-- Global site tag (gtag.js) - Google Analytics -->
+    <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-P82PW972"></script>
+    <script>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date());
+    </script>
+    {% endif %}
     <meta charset="UTF-8">
     <meta name="author" content="Yilin Liu, Yu Lab, Cornell University">
     <title>Disease-specific Variant Pathogenicity Prediction</title>
@@ -12,14 +21,6 @@
     <script src="https://code.jquery.com/jquery-3.4.1.min.js" integrity="sha256-CSXorXvZcTkaix6Yvo6HppcZGetbYMGWSFlBw8HfCJo=" crossorigin="anonymous"></script>
     <!-- Select2 JS -->
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
-    <!-- Global site tag (gtag.js) - Google Analytics -->
-    {% comment %} <script async src="https://www.googletagmanager.com/gtag/js?id=UA-178386462-1"></script>
-    <script>
-      window.dataLayer = window.dataLayer || [];
-      function gtag(){dataLayer.push(arguments);}
-      gtag('js', new Date());
-      gtag('config', 'UA-178386462-1');
-    </script> {% endcomment %}
     <!-- Static CSS -->
     {% load static %}
     <link rel="stylesheet" type="text/css" href="{% static 'css/home.css' %}">
